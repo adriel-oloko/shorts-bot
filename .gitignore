@@ -5,7 +5,6 @@ cloud-console-json/
 
 # local config: telegram username, pacing overrides. bot.py falls back to
 # DEFAULTS when it is absent, so a clone runs without it.
-config.json
 
 # ledger, batch state, render cache, selection, logs
 state/

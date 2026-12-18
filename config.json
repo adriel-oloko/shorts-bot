@@ -1,0 +1,15 @@
+{
+  "privacy": "public",
+  "made_for_kids": false,
+  "category_id": "24",
+  "daily_limit_per_project": 100,
+  "per_minute_limit": 95,
+  "rate_limit_pause_minutes": 60,
+  "rate_limit_cooldown_hours": 30,
+  "min_gap_minutes": 45,
+  "max_gap_minutes": 180,
+  "chunk_size_mb": 8,
+  "description_template": "{tags} {text}",
+  "title_max_chars": 100,
+  "telegram_username": "private_contacts_gram"
+}
