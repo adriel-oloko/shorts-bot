@@ -1,0 +1,33 @@
+# credentials and secrets
+accounts.json
+client_secret*.json
+cloud-console-json/
+
+# local config: telegram username, pacing overrides. bot.py falls back to
+# DEFAULTS when it is absent, so a clone runs without it.
+config.json
+
+# ledger, batch state, render cache, selection, logs
+state/
+
+# scraped leads and scrape outputs (skipped-*.txt, issues-leads.txt, <video_id>.txt);
+# every root *.txt except the files that ship with the repo
+/*.txt
+!/requirements.txt
+!/leads.example.txt
+
+# caption decks
+captions.jsonl
+
+# clips, their sidecars and partial uploads
+videos/*.mp4
+videos/*.mov
+videos/*.webm
+videos/*.mkv
+videos/*.m4v
+videos/*.json
+videos/*.part
+
+# python
+__pycache__/
+*.pyc

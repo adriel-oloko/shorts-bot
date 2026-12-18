@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shorts control · XORIONHUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── tokens: DWSIGN console, dark default + light override ───────────── */
+:root{
+  --dash-canvas:#0c0d0f; --dash-frame:#111214; --dash-panel:#111214;
+  --dash-card:#282f35; --dash-card-2:#343b42; --dash-well:#1e2126;
+  --dash-line:rgba(255,255,255,0.08); --dash-line-strong:rgba(255,255,255,0.16);
+  --dash-text:#f4f6f7; --dash-muted:#a3a9b0; --dash-faint:#6c727a;
+  --dash-accent:#b6ff56; --dash-accent-hover:#c9ff86;
+  --dash-accent-soft:rgba(182,255,86,0.14); --dash-accent-line:rgba(182,255,86,0.42);
+  --dash-accent-ink:#b6ff56; --dash-on-accent:#0e1407;
+  --dash-pos:#3fd97f; --dash-pos-soft:rgba(63,217,127,0.14);
+  --dash-neg:#ff6b7a; --dash-neg-soft:rgba(255,107,122,0.14);
+}
+:root[data-theme='light']{
+  --dash-canvas:#ecebe6; --dash-frame:#ffffff; --dash-panel:#f7f6f2;
+  --dash-card:#ffffff; --dash-card-2:#f2f1ec; --dash-well:#eef0e8;
+  --dash-line:rgba(23,23,23,0.1); --dash-line-strong:rgba(23,23,23,0.18);
+  --dash-text:#171717; --dash-muted:#5d6470; --dash-faint:#868c96;
+  --dash-accent:#9adc2c; --dash-accent-hover:#8ccd1c;
+  --dash-accent-soft:rgba(122,190,20,0.16); --dash-accent-line:rgba(122,190,20,0.45);
+  --dash-accent-ink:#3f6b00; --dash-on-accent:#0e1407;
+  --dash-pos:#067a45; --dash-pos-soft:rgba(6,122,69,0.1);
+  --dash-neg:#c10007; --dash-neg-soft:rgba(193,0,7,0.1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--dash-canvas);color:var(--dash-text);font-family:"Outfit",ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:var(--dash-accent-ink);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:var(--dash-accent-soft)}
+
+/* ── primitives (fx-*) ──────────────────────────────────────────────── */
+.fx-card{background:var(--dash-card);border:1px solid var(--dash-line);border-radius:4px}
+.fx-well{background:var(--dash-well);border:1px solid var(--dash-line);border-radius:4px}
+.fx-tile{background:var(--dash-well);border:1px solid var(--dash-line);border-radius:4px}
+.fx-divider{border-top:1px solid var(--dash-line)}
+.fx-label{font-size:0.8125rem;font-weight:500;line-height:1.3;color:var(--dash-muted)}
+.fx-title{font-size:1rem;font-weight:600;letter-spacing:-0.01em;line-height:1.25;margin:0}
+.fx-value{font-size:1.5rem;font-weight:600;letter-spacing:-0.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.fx-micro{font-size:0.6875rem;font-weight:600;letter-spacing:0.11em;text-transform:uppercase;line-height:1.2}
+.fx-num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}
+.fx-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:4px;border:1px solid var(--dash-line-strong);background:transparent;color:var(--dash-text);padding:.5rem .95rem;font-family:inherit;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.fx-btn:hover{border-color:var(--dash-accent-line);color:var(--dash-accent-ink)}
+.fx-btn:active{transform:scale(.98)}
+.fx-btn:disabled{opacity:.45;cursor:not-allowed}
+.fx-btn-accent{background:var(--dash-accent);border-color:var(--dash-accent);color:var(--dash-on-accent)}
+.fx-btn-accent:hover{background:var(--dash-accent-hover);border-color:var(--dash-accent-hover);color:var(--dash-on-accent)}
+.fx-btn-quiet{background:var(--dash-card-2);border-color:transparent;text-transform:none;letter-spacing:0;font-size:.8rem;padding:.45rem .85rem}
+.fx-btn-quiet:hover{border-color:var(--dash-line-strong);color:var(--dash-text)}
+.fx-btn-sm{padding:.4rem .7rem;font-size:.66rem;letter-spacing:.06em}
+.fx-input{background:var(--dash-well);border:1px solid var(--dash-line);border-radius:6px;color:var(--dash-text);padding:.55rem .75rem;font-family:inherit;font-size:.875rem;width:100%;outline:none;transition:border-color .18s ease}
+.fx-input::placeholder{color:var(--dash-faint)}
+.fx-input:focus{border-color:var(--dash-accent-line)}
+textarea.fx-input{resize:vertical;line-height:1.55}
+select.fx-input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dash-muted) 50%),linear-gradient(135deg,var(--dash-muted) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:2rem}
+.fx-pill{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;padding:.2rem .55rem;font-size:.6875rem;font-weight:600;line-height:1.4;white-space:nowrap}
+.fx-badge{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;border:1px solid var(--dash-line-strong);padding:.2rem .6rem;font-size:.6875rem;font-weight:600;line-height:1.4;white-space:nowrap}
+.fx-nav{display:flex;align-items:center;gap:.7rem;border-radius:4px;padding:.5rem .65rem;color:var(--dash-muted);font-family:inherit;font-size:.875rem;font-weight:500;background:transparent;border:0;width:100%;text-align:left;cursor:pointer;transition:background-color .16s ease,color .16s ease}
+.fx-nav:hover{background:var(--dash-card-2);color:var(--dash-text)}
+.fx-nav[data-active='true']{background:var(--dash-accent);color:var(--dash-on-accent);font-weight:600}
+.fx-nav[data-active='true']:hover{background:var(--dash-accent-hover);color:var(--dash-on-accent)}
+.fx-nav[data-active='true'] .fx-nav-mark{background:var(--dash-on-accent)}
+.fx-nav-mark{width:.375rem;height:.375rem;border-radius:999px;background:transparent;flex:none}
+.fx-group-head{display:flex;align-items:center;justify-content:space-between;width:100%;color:var(--dash-faint);padding:0 .65rem;margin-bottom:.35rem}
+.fx-table{width:100%;border-collapse:collapse;text-align:left}
+.fx-table th{font-size:.75rem;font-weight:500;color:var(--dash-muted);padding:0 .75rem .6rem;white-space:nowrap}
+.fx-table td{padding:.7rem .75rem;border-top:1px solid var(--dash-line);color:var(--dash-text);white-space:nowrap}
+.fx-table tbody tr{transition:background-color .15s ease}
+.fx-table tbody tr:hover{background:var(--dash-card-2)}
+.fx-thumb{display:inline-flex;align-items:center;justify-content:center;width:1.85rem;height:1.85rem;border-radius:999px;background:#fff;border:1px solid var(--dash-line);overflow:hidden;flex:none}
+
+/* ── shell ───────────────────────────────────────────────────────────── */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;padding:0 18px;background:var(--dash-frame);border-bottom:1px solid var(--dash-line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:26px;height:26px;border-radius:4px;background:var(--dash-accent);color:var(--dash-on-accent);display:grid;place-items:center;font-weight:700;font-size:11px;letter-spacing:.02em}
+.brand-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+.top-right{display:flex;align-items:center;gap:10px;color:var(--dash-faint);font-size:.75rem}
+.shell{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.rail{background:var(--dash-frame);border-right:1px solid var(--dash-line);padding:16px 10px;display:flex;flex-direction:column;gap:16px}
+.content{padding:18px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-content:start;background:var(--dash-panel)}
+.card{padding:16px;grid-column:span 12;display:flex;flex-direction:column;gap:14px;min-width:0}
+.span7{grid-column:span 7}.span5{grid-column:span 5}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.muted{color:var(--dash-muted)}.faint{color:var(--dash-faint)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;letter-spacing:0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;grid-column:span 12}
+.tile{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tile .fx-value{font-size:1.35rem}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+/* composer */
+.composer-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.8fr);gap:18px;align-items:start}
+.clipstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.clip{display:flex;flex-direction:column;gap:4px;align-items:center;width:86px;flex:none;background:transparent;border:1px solid transparent;border-radius:4px;padding:6px 6px 8px;cursor:pointer;color:var(--dash-text);font:inherit;text-align:center}
+.clip:hover{background:var(--dash-card-2)}
+.clip[data-active='true']{background:var(--dash-accent-soft);border-color:var(--dash-accent-line)}
+.clip img{width:100%;height:104px;object-fit:cover;border-radius:4px;border:1px solid var(--dash-line);background:var(--dash-well)}
+.clip .cname{font-size:.72rem;font-weight:600;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clip .cmeta{font-size:.64rem;color:var(--dash-faint)}
+.lead-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px}
+
+/* meter */
+.meter{height:8px;border-radius:999px;background:var(--dash-well);border:1px solid var(--dash-line);overflow:hidden}
+.meter-fill{height:100%;border-radius:999px;background:var(--dash-accent);transition:width .25s ease}
+.meter-fill[data-capped='true']{background:var(--dash-neg)}
+.meter-scale{display:flex;justify-content:space-between}
+
+.dropzone{border:1px dashed var(--dash-line-strong);border-radius:4px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dropzone[data-over='true']{border-color:var(--dash-accent-line);background:var(--dash-accent-soft)}
+.preview{position:relative;background:var(--dash-well);border:1px solid var(--dash-line);border-radius:4px;display:grid;place-items:center;min-height:240px;padding:10px;overflow:hidden}
+.preview img{max-height:300px;max-width:100%;border-radius:4px;display:block}
+.post-state{position:absolute;top:10px;left:10px;z-index:1}
+.chev{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border-radius:4px;border:1px solid var(--dash-line-strong);background:transparent;color:var(--dash-text);font-family:inherit;font-size:1rem;line-height:1;cursor:pointer;transition:border-color .18s ease,color .18s ease}
+.chev:hover{border-color:var(--dash-accent-line);color:var(--dash-accent-ink)}
+.chev:disabled{opacity:.4;cursor:not-allowed}
+pre.surface{margin:0;background:var(--dash-well);border:1px solid var(--dash-line);border-radius:4px;padding:12px;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:.85rem;color:var(--dash-text);min-height:96px}
+.tokens{display:flex;gap:6px;flex-wrap:wrap}
+.token{background:var(--dash-card-2);border:1px solid var(--dash-line-strong);border-radius:999px;padding:.2rem .55rem;font-size:.7rem;font-weight:600;color:var(--dash-muted);cursor:pointer;font-family:ui-monospace,Menlo,monospace}
+.token:hover{border-color:var(--dash-accent-line);color:var(--dash-accent-ink)}
+.footnote{font-size:.72rem;color:var(--dash-faint);line-height:1.45}
+.tone-pos{background:var(--dash-pos-soft);color:var(--dash-pos)}
+.tone-neg{background:var(--dash-neg-soft);color:var(--dash-neg)}
+.tone-soft{background:var(--dash-accent-soft);color:var(--dash-accent-ink)}
+.tone-line{border:1px solid var(--dash-line-strong);color:var(--dash-muted)}
+.toast{position:fixed;right:18px;bottom:18px;z-index:20;max-width:420px;padding:12px 14px;font-size:.82rem;display:none}
+.toast[data-show='true']{display:block}
+table a{font-variant-numeric:tabular-nums}
+
+/* green add-channel button: both layouts */
+.ch-add{width:100%;margin-top:8px;background:var(--dash-pos);border-color:var(--dash-pos);color:var(--dash-on-accent)}
+.ch-add:hover{background:var(--dash-pos);border-color:var(--dash-pos);color:var(--dash-on-accent);text-decoration:none;filter:brightness(1.08)}
+:root[data-theme='light'] .ch-add,:root[data-theme='light'] .ch-add:hover{color:#fff}
+
+/* add-channel modal */
+.modal-backdrop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop[hidden]{display:none}
+.modal{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.modal-field{display:flex;flex-direction:column;gap:6px}
+
+/* rail fold: mobile layout only */
+@media (max-width:1120px){
+  .rail-fold{min-width:0}
+  .rail-summary{display:block;cursor:pointer;list-style:none;padding-right:2rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    background-image:linear-gradient(45deg,transparent 50%,var(--dash-muted) 50%),linear-gradient(135deg,var(--dash-muted) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .rail-summary::-webkit-details-marker{display:none}
+  .rail-fold[open] > .rail-summary{background-position:calc(100% - 11px) 52%,calc(100% - 16px) 52%;border-color:var(--dash-accent-line)}
+  .rail-fold-body{display:flex;flex-direction:column;gap:16px;margin-top:14px;min-width:0}
+}
+/* desktop rail: no fold, the channel group renders directly */
+@media (min-width:1121px){
+  .rail-summary{display:none}
+  .rail-fold-body{display:flex;flex-direction:column;gap:16px;min-width:0}
+}
+
+@media (max-width:1120px){
+  .shell{grid-template-columns:1fr}
+  .rail{border-right:0;border-bottom:1px solid var(--dash-line);flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:14px}
+  .rail > *{min-width:200px;flex:1}
+  .span7,.span5{grid-column:span 12}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .content{padding:12px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .composer-grid,.lead-fields{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">SO</div>
+    <div class="brand-copy">
+      <span class="fx-micro faint">Xorionhub</span>
+      <h1 class="fx-title">Shorts control</h1>
+    </div>
+  </div>
+  <div class="top-right">
+    <span id="lastSync" class="fx-num"></span>
+    <button class="fx-btn fx-btn-quiet" id="themeBtn" type="button">Light</button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <details class="rail-fold" id="railFold">
+      <summary class="fx-input rail-summary" id="railSummary">No accounts</summary>
+      <div class="rail-fold-body">
+        <div>
+          <div class="fx-group-head fx-micro"><span>YouTube channel</span><span id="channelCount" class="fx-num"></span></div>
+          <div id="channelList" class="stack" style="gap:2px"></div>
+          <div style="padding:0 .5rem">
+            <button class="fx-btn ch-add" id="addChannel" type="button">Add Channel</button>
+          </div>
+        </div>
+      </div>
+    </details>
+  </aside>
+
+  <main class="content">
+    <div class="tiles" id="tiles"></div>
+
+    <section class="fx-card card span7" aria-labelledby="h-project">
+      <div class="head">
+        <div>
+          <h2 class="fx-title" id="h-project">Project ID</h2>
+        </div>
+        <span class="fx-pill tone-line" id="projectPill">—</span>
+      </div>
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:1 1 240px">
+          <label class="fx-label" for="projectSelect">Project for this channel</label>
+          <select class="fx-input" id="projectSelect" style="margin-top:6px"></select>
+        </div>
+        <div style="flex:1 1 200px">
+          <label class="fx-label" for="newProject">Add project id</label>
+          <input class="fx-input mono" id="newProject" placeholder="my-cloud-project-42" style="margin-top:6px" spellcheck="false" autocomplete="off">
+        </div>
+        <button class="fx-btn" id="applyProject" type="button">Assign</button>
+      </div>
+      <div class="fx-tile" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+        <div class="row-between">
+          <div class="row" style="gap:8px;align-items:baseline">
+            <span class="fx-value" id="meterValue">—</span>
+            <span class="fx-label">uploads today</span>
+          </div>
+          <div class="row" style="gap:8px">
+            <span class="fx-pill tone-line fx-num" id="meterLeft">—</span>
+            <span class="fx-pill tone-line fx-num" id="meterMin">—</span>
+          </div>
+        </div>
+        <div class="meter" id="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Project quota used today">
+          <div class="meter-fill" id="meterFill" style="width:0%"></div>
+        </div>
+        <div class="row-between meter-scale">
+          <span class="footnote fx-num">0</span>
+          <span class="footnote fx-num" id="meterReset">—</span>
+          <span class="footnote fx-num" id="meterMax">100</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="fx-card card span5" aria-labelledby="h-scraper">
+      <div class="head">
+        <div>
+          <h2 class="fx-title" id="h-scraper">Leads scraper</h2>
+        </div>
+      </div>
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:1 1 200px">
+          <label class="fx-label" for="scrapeUrl">Video link</label>
+          <input class="fx-input mono" id="scrapeUrl" placeholder="https://www.youtube.com/watch?v=kaBHWdPfw40" style="margin-top:6px" spellcheck="false" autocomplete="off">
+        </div>
+        <button class="fx-btn" id="scrapeLeads" type="button">Scrape</button>
+      </div>
+      <span class="footnote" id="scrapeHint"></span>
+    </section>
+
+    <section class="fx-card card span12" aria-labelledby="h-composer">
+      <div class="head">
+        <div>
+          <h2 class="fx-title" id="h-composer">New post</h2>
+          <p class="fx-label" style="margin:4px 0 0">Pick a clip and a lead, enter the Telegram username. Title, caption and onscreen text are built from them.</p>
+        </div>
+        <span class="fx-pill tone-line" id="composerPill">—</span>
+      </div>
+      <div class="composer-grid">
+        <div class="stack">
+          <div class="row-between">
+            <span class="fx-label">Video</span>
+            <span class="fx-pill tone-line fx-num" id="videoCount">0</span>
+          </div>
+          <div class="clipstrip" id="videoList"></div>
+          <div class="dropzone" id="dropzone">
+            <span class="fx-label" id="uploadHint">Drop an .mp4 here or choose a file</span>
+            <div class="row">
+              <input type="file" id="fileInput" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.mp4,.mov,.webm,.mkv,.m4v" hidden>
+              <button class="fx-btn" id="pickFile" type="button">Upload video</button>
+            </div>
+          </div>
+          <div class="stack" style="gap:6px">
+            <div class="row-between">
+              <label class="fx-label" for="titleInput">Title</label>
+              <span class="fx-pill tone-line fx-num" id="titleCount">0/100</span>
+            </div>
+            <input class="fx-input" id="titleInput" maxlength="100" readonly placeholder="CHANNEL_NAME want to reach me directly?">
+          </div>
+          <div class="lead-fields">
+            <div class="stack" style="gap:6px">
+              <label class="fx-label" for="leadFile">Username file</label>
+              <select class="fx-input mono" id="leadFile"></select>
+            </div>
+            <div class="stack" style="gap:6px">
+              <label class="fx-label" for="leadUser">Username</label>
+              <select class="fx-input" id="leadUser"></select>
+            </div>
+          </div>
+          <div class="stack" style="gap:6px">
+            <label class="fx-label" for="tgInput">Telegram username</label>
+            <input class="fx-input mono" id="tgInput" placeholder="private_contacts_gram" autocomplete="off" spellcheck="false">
+            <span class="footnote">Channel bio link points to https://t.me/&lt;username&gt;. Saved to config.json.</span>
+          </div>
+          <div class="stack" style="gap:6px">
+            <label class="fx-label" for="onscreenInput">Onscreen text</label>
+            <textarea class="fx-input" id="onscreenInput" rows="3" readonly placeholder="CHANNEL_NAME from the selected lead"></textarea>
+            <span class="footnote">Built from CHANNEL_NAME, burned into the clip at post time.</span>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="row-between">
+            <span class="fx-label">Video preview</span>
+            <span class="fx-num faint" id="previewMeta" style="font-size:.72rem"></span>
+          </div>
+          <div class="preview relative" id="previewBox">
+            <span class="fx-pill post-state" id="postState">—</span>
+            <img id="previewImg" alt="Frame preview with the onscreen text"></div>
+          <div class="row" style="justify-content:space-between">
+            <div class="row" style="gap:6px">
+              <button class="chev" id="leadPrev" type="button" aria-label="Previous username">&lsaquo;</button>
+              <span class="footnote fx-num" id="leadPos">—</span>
+              <button class="chev" id="leadNext" type="button" aria-label="Next username">&rsaquo;</button>
+              <span class="footnote" id="postHint"></span>
+            </div>
+            <div class="row" style="gap:10px;align-items:center">
+              <label class="fx-label" style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0">
+                <input type="checkbox" id="postAll" style="accent-color:var(--dash-accent)">
+                All leads
+              </label>
+              <button class="fx-btn fx-btn-accent" id="postNow" type="button">Post</button>
+            </div>
+          </div>
+
+          <div class="head">
+            <div>
+              <h2 class="fx-title" id="h-caption">Caption</h2>
+            </div>
+            <span class="fx-pill tone-line fx-num" id="captionCount">0/5000</span>
+          </div>
+          <pre class="surface" id="tplPreview"></pre>
+          <label class="fx-label" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="privacyPublic" style="accent-color:var(--dash-accent)">
+            Publish as public (unchecked → unlisted)
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="fx-card card span12" aria-labelledby="h-recent">
+      <div class="head">
+        <div>
+          <h2 class="fx-title" id="h-recent">Recent posts</h2>
+          <p class="fx-label" style="margin:4px 0 0">From the bot's ledger, newest first.</p>
+        </div>
+        <span class="fx-pill tone-line fx-num" id="recentCount">0</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="fx-table" id="recentTable">
+          <thead><tr><th>Time (UTC)</th><th>Channel</th><th>Status</th><th>Video</th><th>Caption</th></tr></thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="addModal" hidden>
+  <div class="fx-card modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="head">
+      <h2 class="fx-title" id="addModalTitle">Add a YouTube channel</h2>
+      <button class="fx-btn fx-btn-sm" id="addModalClose" type="button">Close</button>
+    </div>
+    <div class="modal-field">
+      <label class="fx-label" for="addSecretsPick">Google console OAuth client JSON</label>
+      <input type="file" id="addSecretsInput" accept=".json,application/json" hidden aria-label="Google console OAuth client JSON">
+      <button class="fx-btn" id="addSecretsPick" type="button">Choose JSON file</button>
+      <span class="footnote" id="addSecretsHint" role="status" aria-live="polite" style="overflow-wrap:anywhere"></span>
+    </div>
+    <div class="modal-field">
+      <label class="fx-label" for="addProject">Google Cloud project ID</label>
+      <input class="fx-input mono" id="addProject" placeholder="yt-poster-7" spellcheck="false" autocomplete="off" maxlength="64">
+    </div>
+    <div class="modal-field">
+      <label class="fx-label" for="addLabel">Channel label</label>
+      <input class="fx-input mono" id="addLabel" maxlength="32" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="modal-field">
+      <label class="fx-label" for="addGoogleAccount">Google account email (optional)</label>
+      <input class="fx-input" id="addGoogleAccount" type="email" placeholder="you@gmail.com" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="row">
+      <button class="fx-btn fx-btn-accent" id="addGo" type="button">Continue with Google</button>
+      <span class="footnote" id="addStatus" role="status" aria-live="polite" style="overflow-wrap:anywhere"></span>
+      <a class="footnote" id="addConsentLink" target="_blank" rel="noopener" hidden style="color:var(--dash-accent-ink)">Open Google consent</a>
+    </div>
+  </div>
+</div>
+
+<div class="fx-card toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let S = null;
+  const ui = { tgDirty: false, posting: false, previewKey: "" };
+
+  /* ── theme: explicit choice persists, dark unless chosen ───────────── */
+  const saved = localStorage.getItem("nb-theme");
+  if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  function paintThemeBtn(){
+    $("#themeBtn").textContent = document.documentElement.dataset.theme === "light" ? "Dark" : "Light";
+  }
+  $("#themeBtn").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("nb-theme", next);
+    paintThemeBtn();
+  });
+  paintThemeBtn();
+
+  /* ── helpers ───────────────────────────────────────────────────────── */
+  const fmtBytes = (n) => n >= 1048576 ? (n/1048576).toFixed(1)+" MB" : Math.max(1, Math.round(n/1024))+" KB";
+  function fmtDur(s){ if (s == null) return "—"; const m = Math.floor(s/60), r = Math.round(s%60); return m+":"+String(r).padStart(2,"0"); }
+  function countdown(iso){
+    const ms = new Date(iso).getTime() - Date.now();
+    if (ms <= 0) return "resetting";
+    const h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000);
+    return "resets in " + (h ? h+"h " : "") + m + "m";
+  }
+  function toast(msg, tone){
+    const el = $("#toast");
+    el.textContent = msg;
+    el.className = "fx-card toast";
+    el.style.padding = "12px 14px";
+    el.style.borderColor = tone === "bad" ? "var(--dash-neg)" : tone === "good" ? "var(--dash-accent-line)" : "var(--dash-line-strong)";
+    el.dataset.show = "true";
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.dataset.show = "false"; }, 4200);
+  }
+  async function api(path, opts){
+    const res = await fetch(path, opts);
+    let body = null;
+    try { body = await res.json(); } catch (e) { body = {error: "bad response"}; }
+    if (!res.ok) throw new Error((body && body.error) || ("HTTP " + res.status));
+    return body;
+  }
+  const post = (path, data) => api(path, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(data||{})});
+
+  function currentAccount(){ return S && S.accounts.find(a => a.label === S.selection.account) || null; }
+  function currentProject(){ return S && S.projects.find(p => p.id === S.selection.project) || null; }
+  function currentVideo(){ return S && S.videos.find(v => v.name === S.selection.video) || null; }
+  function selectedLead(){ return (S && S.leads && S.leads.selected) || null; }
+
+  /* copy the server builds for every manual post; same strings as server.py */
+  const TITLE_SUFFIX = "want to reach me directly?";
+  const TELEGRAM_BODY = "Message me directly on Telegram through the link in my bio. I'm always available there, so feel free to get in touch anytime. I'm looking forward to hearing from you and connecting with you personally. Send me a message and I'll reply as soon as I see it.";
+  const ONSCREEN_TAIL = "Telegram link is in my bio, message me and I'll reply as soon as I see it.";
+  const TG_RE = /^[A-Za-z0-9_]{1,64}$/;
+  function titleForLead(lead){ if (!lead) return ""; const t = (lead.channel_name + " " + TITLE_SUFFIX).replace(/[<>]/g, ""); return t.length > 100 ? t.slice(0, 97).trimEnd() + "..." : t; }
+  function onscreenForLead(lead){
+    return lead ? lead.channel_name + " " + TITLE_SUFFIX + "\n" + ONSCREEN_TAIL : "";
+  }
+  function tgHandle(){
+    return String($("#tgInput").value || "").trim()
+      .replace(/^https?:\/\/t\.me\//, "").replace(/^@/, "").replace(/\/+$/, "");
+  }
+  function captionForLead(lead){
+    if (!lead) return "";
+    return "@" + lead.username + " " + TELEGRAM_BODY;
+  }
+
+  /* ── render ────────────────────────────────────────────────────────── */
+  function render(){
+    if (!S) return;
+    renderTiles(); renderRail(); renderProject(); renderScrape(); renderComposer(); renderCaption(); renderRecent();
+    $("#lastSync").textContent = "synced " + new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  }
+
+  function renderTiles(){
+    const acct = currentAccount(), proj = currentProject();
+    const todayTotal = S.accounts.reduce((n,a) => n + (a.posts_today || 0), 0);
+    const cd = acct && acct.cooldown_until && new Date(acct.cooldown_until) > new Date();
+    const state = !acct ? {v:"—", f:"no account yet"}
+      : cd ? {v:"Parked", f:"until " + new Date(acct.cooldown_until).toISOString().slice(5,16).replace("T"," ") + " UTC"}
+      : acct.needs_reauth ? {v:"Re-auth", f:"run auth.py add"}
+      : {v:"Live", f:"eligible to post"};
+    $("#tiles").innerHTML = `
+      <div class="fx-tile tile"><span class="fx-label">Channel</span>
+        <span class="fx-value" style="font-size:1rem;letter-spacing:0">${esc(acct ? (acct.channel_title || acct.label) : "none")}</span>
+        <span class="footnote mono">${esc(acct ? (acct.channel_handle || acct.channel_id || acct.label) : "—")}</span>
+        <span class="footnote mono">${esc(acct ? acct.label + (acct.channel_id ? " · " + acct.channel_id : "") : "")}</span></div>
+      <div class="fx-tile tile"><span class="fx-label">Project</span>
+        <span class="fx-value mono" style="font-size:1rem;letter-spacing:0">${esc(proj ? proj.id : "—")}</span>
+        <span class="footnote">${new Set(S.accounts.map(a => a.project)).size} project${new Set(S.accounts.map(a => a.project)).size === 1 ? "" : "s"} in rotation</span></div>
+      <div class="fx-tile tile"><span class="fx-label">Posted today</span>
+        <span class="fx-value">${todayTotal}</span>
+        <span class="footnote">across all projects</span></div>
+      <div class="fx-tile tile"><span class="fx-label">Account state</span>
+        <span class="fx-value" style="font-size:1rem;letter-spacing:0">${state.v}</span>
+        <span class="footnote">${esc(state.f)}</span></div>`;
+  }
+
+  function renderRail(){
+    const channels = S.accounts;
+    $("#channelCount").textContent = channels.length ? String(channels.length) : "";
+    $("#channelList").innerHTML = channels.length ? channels.map(a => {
+      const active = a.label === S.selection.account;
+      const dead = a.needs_reauth;
+      return `<button class="fx-nav" type="button" data-action="pick-account" data-account="${esc(a.label)}" data-active="${active}">
+        <span class="fx-nav-mark" aria-hidden="true"></span>
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.label)}${a.channel_title ? ` <span class="faint">· ${esc(a.channel_title)}</span>` : ""}</span>
+        ${dead ? '<span class="fx-pill tone-neg">reauth</span>' : `<span class="fx-num" style="font-size:.66rem;opacity:.75">${a.posts_today}/100</span>`}
+      </button>`;
+    }).join("") : `<div class="fx-label" style="padding:0 .65rem">Run auth.py add to add a channel.</div>`;
+
+    const acct = currentAccount();
+    const sumParts = [];
+    if (!S.accounts.length){
+      sumParts.push("No accounts");
+    } else if (acct){
+      sumParts.push(acct.label);
+      if (acct.channel_title) sumParts.push(acct.channel_title);
+    } else {
+      sumParts.push("No channel selected");
+    }
+    const sumText = sumParts.join(" · ");
+    $("#railSummary").textContent = sumText;
+    $("#railSummary").title = sumText;
+  }
+
+  function renderProject(){
+    const acct = currentAccount(), proj = currentProject();
+    const ids = S.projects.map(p => p.id);
+    if (proj && !ids.includes(proj.id)) ids.push(proj.id);
+    $("#projectSelect").innerHTML = ids.map(id =>
+      `<option value="${esc(id)}" ${proj && id === proj.id ? "selected" : ""}>${esc(id)}</option>`).join("");
+    if (!proj){
+      $("#meterValue").textContent = "—"; $("#meterFill").style.width = "0%";
+      $("#meterLeft").textContent = "no project"; $("#meterReset").textContent = "—";
+      return;
+    }
+    const pct = Math.min(100, Math.round(proj.used_today / proj.limit * 100));
+    const capped = proj.used_today >= proj.limit;
+    $("#meterValue").textContent = proj.used_today + " / " + proj.limit;
+    $("#meterLeft").textContent = capped ? "capped" : (proj.remaining + " left");
+    $("#meterLeft").className = "fx-pill fx-num " + (capped ? "tone-neg" : "tone-line");
+    $("#meterMin").textContent = (proj.used_last_minute || 0) + " / " + proj.per_minute_limit + " per min";
+    $("#meterFill").style.width = pct + "%";
+    $("#meterFill").dataset.capped = capped ? "true" : "false";
+    $("#meter").setAttribute("aria-valuenow", String(proj.used_today));
+    $("#meterReset").textContent = countdown(proj.resets_at);
+    $("#meterMax").textContent = String(proj.limit);
+    $("#projectPill").textContent = capped ? "quota spent" : proj.remaining + " uploads left today";
+    $("#projectPill").className = "fx-pill " + (capped ? "tone-neg" : "tone-line");
+  }
+
+  function renderScrape(){
+    const leads = (S && S.leads) || {};
+    $("#scrapeHint").textContent = (leads.count || 0) + " leads scraped of " + (leads.total || 0);
+  }
+
+  function renderComposer(){
+    const acct = currentAccount(), video = currentVideo(), lead = selectedLead();
+    $("#videoCount").textContent = S.videos.length + (S.videos.length === 1 ? " clip" : " clips");
+    if (!S.videos.length){
+      $("#videoList").innerHTML = `<div class="fx-well" style="padding:14px;width:100%"><span class="fx-label">No clips yet. Upload one below.</span></div>`;
+    } else {
+      $("#videoList").innerHTML = S.videos.map(v => `
+      <button class="clip" type="button" data-action="pick-video" data-video="${esc(v.name)}" data-active="${v.name === S.selection.video}">
+        <img src="/api/thumb?video=${encodeURIComponent(v.name)}" alt="" loading="lazy">
+        <span class="cname">${esc(v.name)}</span>
+        <span class="cmeta fx-num">${fmtDur(v.duration)}</span>
+      </button>`).join("");
+    }
+
+    $("#titleInput").value = titleForLead(lead);
+    $("#titleCount").textContent = $("#titleInput").value.length + "/100";
+
+    const files = (S.leads && S.leads.files) || [];
+    $("#leadFile").innerHTML = files.length
+      ? files.map(f => `<option value="${esc(f)}" ${f === S.leads.file ? "selected" : ""}>${esc(f)}</option>`).join("")
+      : `<option value="">No leads file</option>`;
+    const entries = (S.leads && S.leads.entries) || [];
+    $("#leadUser").innerHTML = entries.length
+      ? entries.map((e, i) => `<option value="${i}" ${i === S.leads.index ? "selected" : ""}>${esc(e.username)}</option>`).join("")
+      : `<option value="">Add leads.txt</option>`;
+    $("#leadUser").disabled = !entries.length;
+    $("#leadPos").textContent = entries.length && S.leads.index != null ? (S.leads.index + 1) + " / " + entries.length : "0 / 0";
+    $("#leadPrev").disabled = entries.length < 2;
+    $("#leadNext").disabled = entries.length < 2;
+
+    if (!ui.tgDirty) $("#tgInput").value = S.config.telegram_username || "";
+    $("#onscreenInput").value = onscreenForLead(lead);
+    $("#onscreenInput").disabled = !lead;
+
+    $("#previewMeta").textContent = video ? fmtDur(video.duration) + " · " + fmtBytes(video.size) : "";
+    paintPreview(lead);
+
+    const badge = $("#postState");
+    const leadState = lead ? (lead.state || (lead.posted ? "posted" : "not_posted")) : "";
+    badge.textContent = lead
+      ? (leadState === "posted" ? "Posted" : leadState === "error" ? "Error posting" : "Not posted")
+      : "No username";
+    badge.className = "fx-pill post-state " + (leadState === "posted" ? "tone-pos" : leadState === "error" ? "tone-neg" : "tone-line");
+
+    const pill = $("#composerPill");
+    pill.textContent = acct ? "target " + (acct.channel_title || acct.label) : "pick a channel";
+    pill.className = "fx-pill " + (acct ? "tone-soft" : "tone-line");
+
+    gatePost();
+  }
+
+  function batchRunning(){ return !!(S && S.batch && S.batch.running); }
+
+  function gatePost(){
+    const acct = currentAccount(), video = currentVideo(), lead = selectedLead();
+    const handle = tgHandle();
+    const btn = document.getElementById("postNow");
+    const hintEl = document.getElementById("postHint");
+    if (batchRunning()){
+      const b = S.batch;
+      hintEl.textContent = "Batch " + b.cursor + " / " + b.total + " · " + b.posted + " posted · " + b.skipped + " skipped";
+      btn.textContent = b.stop_requested ? "Stopping…" : "Stop";
+      btn.disabled = !!b.stop_requested;
+      return;
+    }
+    let hint;
+    if (S.batch && S.batch.total && S.batch.stop_reason){
+      const b = S.batch;
+      hint = "Last batch stopped: " + b.stop_reason + " · " + b.posted + " posted · " + b.skipped + " skipped";
+    }
+    else if (!acct) hint = "Pick a channel first";
+    else if (!video) hint = "Upload a clip";
+    else if (!lead) hint = "Add a leads.txt (USERNAME,CHANNEL_NAME per line)";
+    else if (!TG_RE.test(handle)) hint = "Enter the Telegram username";
+    else hint = S.config.privacy === "public" ? "Publishes public to " + (acct.channel_title || acct.label) : "Publishes unlisted";
+    hintEl.textContent = hint;
+    if (ui.posting){
+      btn.textContent = "Posting…";
+      btn.disabled = true;
+      return;
+    }
+    btn.textContent = "Post";
+    btn.disabled = !acct || !video || !lead || !TG_RE.test(handle);
+  }
+
+  function paintPreview(lead){
+    const v = currentVideo();
+    const text = onscreenForLead(lead);
+    if (!v){ $("#previewImg").removeAttribute("src"); ui.previewKey = ""; return; }
+    const rendered = text && S.has_ffmpeg;
+    const key = (rendered ? "/api/preview?video=" : "/api/thumb?video=") + encodeURIComponent(v.name)
+      + (rendered ? "&text=" + encodeURIComponent(text) : "");
+    if (key === ui.previewKey) return;
+    ui.previewKey = key;
+    $("#previewImg").src = key + "&t=" + Date.now();
+  }
+
+  function renderCaption(){
+    $("#privacyPublic").checked = S.config.privacy === "public";
+    const cap = captionForLead(selectedLead());
+    $("#tplPreview").textContent = cap;
+    $("#captionCount").textContent = cap.length + "/5000";
+  }
+
+  function renderRecent(){
+    const rows = S.recent || [];
+    $("#recentCount").textContent = rows.length;
+    if (!rows.length){
+      $("#recentBody").innerHTML = `<tr><td colspan="5" class="faint">Nothing posted yet.</td></tr>`;
+      return;
+    }
+    $("#recentBody").innerHTML = rows.map(r => {
+      const ok = r.status === "ok";
+      const link = ok && r.video_id ? `<a href="https://youtube.com/shorts/${encodeURIComponent(r.video_id)}" target="_blank" rel="noopener">${esc(r.video_id)}</a>` : `<span class="faint">${esc((r.error || "").slice(0, 46) || "—")}</span>`;
+      return `<tr>
+        <td class="fx-num mono">${esc((r.created_at || "").replace("T", " ").replace("Z", ""))}</td>
+        <td>${esc(r.account)}</td>
+        <td><span class="fx-pill ${ok ? "tone-pos" : "tone-neg"}">${ok ? "posted" : "failed"}</span></td>
+        <td>${link}</td>
+        <td class="muted" style="max-width:340px;overflow:hidden;text-overflow:ellipsis">${esc(r.caption || "")}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  /* ── data ──────────────────────────────────────────────────────────── */
+  async function refresh(){
+    S = await api("/api/state");
+    render();
+  }
+
+  /* ── events (delegated) ────────────────────────────────────────────── */
+  document.addEventListener("click", async (ev) => {
+    const el = ev.target.closest("[data-action]");
+    if (!el) return;
+    const action = el.dataset.action;
+    try {
+      if (action === "pick-account"){
+        if (el.dataset.account === S.selection.account) return;
+        await post("/api/select", {account: el.dataset.account});
+        await refresh();
+      } else if (action === "pick-video"){
+        await post("/api/select", {video: el.dataset.video});
+        await refresh();
+      }
+    } catch (err){ toast(err.message, "bad"); }
+  });
+
+  $("#projectSelect").addEventListener("change", async (e) => {
+    const acct = currentAccount();
+    if (!acct) return;
+    try { await post("/api/project", {account: acct.label, project: e.target.value}); await refresh();
+      toast("Project reassigned to " + e.target.value, "good");
+    } catch (err){ toast(err.message, "bad"); }
+  });
+
+  $("#applyProject").addEventListener("click", async () => {
+    const acct = currentAccount(), value = $("#newProject").value.trim();
+    if (!acct) return toast("Pick a channel first", "bad");
+    if (!value) return toast("Type a project id", "bad");
+    try {
+      await post("/api/project", {account: acct.label, project: value});
+      $("#newProject").value = "";
+      await refresh();
+      toast("Project " + value + " assigned to " + acct.label, "good");
+    } catch (err){ toast(err.message, "bad"); }
+  });
+
+  $("#scrapeLeads").addEventListener("click", async () => {
+    const url = $("#scrapeUrl").value.trim();
+    if (!url) return toast("Paste a YouTube video link", "bad");
+    const btn = $("#scrapeLeads"), hint = $("#scrapeHint");
+    btn.disabled = true; btn.textContent = "Scraping…";
+    try {
+      const res = await post("/api/scrape-leads", {url});
+      await refresh();
+      toast("Saved " + res.file + " · " + res.count + " lead" + (res.count === 1 ? "" : "s"), "good");
+    } catch (err){
+      hint.textContent = err.message;
+      toast(err.message, "bad");
+    }
+    btn.disabled = false; btn.textContent = "Scrape";
+  });
+  $("#scrapeUrl").addEventListener("keydown", (e) => {
+    if (e.key === "Enter"){ e.preventDefault(); $("#scrapeLeads").click(); }
+  });
+
+  $("#leadFile").addEventListener("change", async (e) => {
+    try { await post("/api/select", {lead_file: e.target.value}); await refresh(); }
+    catch (err){ toast(err.message, "bad"); }
+  });
+
+  $("#leadUser").addEventListener("change", async (e) => {
+    try { await post("/api/select", {lead_index: Number(e.target.value)}); await refresh(); }
+    catch (err){ toast(err.message, "bad"); }
+  });
+
+  async function stepLead(delta){
+    const entries = (S.leads && S.leads.entries) || [];
+    if (entries.length < 2) return;
+    const index = (S.leads.index + delta + entries.length) % entries.length;
+    try { await post("/api/select", {lead_index: index}); await refresh(); }
+    catch (err){ toast(err.message, "bad"); }
+  }
+
+  $("#leadPrev").addEventListener("click", () => stepLead(-1));
+  $("#leadNext").addEventListener("click", () => stepLead(1));
+
+  $("#tgInput").addEventListener("input", () => {
+    ui.tgDirty = true;
+    renderCaption();
+    gatePost();
+  });
+
+  $("#tgInput").addEventListener("change", async (e) => {
+    try {
+      await post("/api/config", {telegram_username: e.target.value});
+      ui.tgDirty = false;
+      await refresh();
+      toast("Telegram username saved", "good");
+    } catch (err){ toast(err.message, "bad"); }
+  });
+
+  $("#privacyPublic").addEventListener("change", async (e) => {
+    try { await post("/api/config", {privacy: e.target.checked ? "public" : "unlisted"}); await refresh(); }
+    catch (err){ toast(err.message, "bad"); }
+  });
+
+  async function postForLead(acct, video, lead){
+    return post("/api/post", {
+      account: acct.label, video: video.name,
+      username: lead.username, channel_name: lead.channel_name,
+      channel_id: lead.channel_id || "",
+      telegram_username: tgHandle(),
+    });
+  }
+
+  $("#postNow").addEventListener("click", async () => {
+    if (batchRunning()){
+      try { await post("/api/batch/stop", {}); toast("Stopping after the current lead", ""); await refresh(); }
+      catch (err){ toast(err.message, "bad"); }
+      return;
+    }
+    if (ui.posting) return;
+    const acct = currentAccount(), video = currentVideo(), lead = selectedLead();
+    if (!acct || !video || !lead || !TG_RE.test(tgHandle())) return;
+    const batch = $("#postAll").checked;
+    if (!batch && !lead.channel_id){
+      toast("This lead has no channel id, so it cannot be tagged", "bad");
+      return;
+    }
+    if (batch){
+      try {
+        await post("/api/batch/start", {
+          clip: video.name, lead_file: S.leads.file, account: acct.label, telegram_username: tgHandle(),
+        });
+        toast("Batch started", "good");
+      } catch (err){ toast(err.message, "bad"); }
+      try { await refresh(); } catch (e) { /* leave the toast */ }
+      return;
+    }
+    ui.posting = true;
+    gatePost();
+    try {
+      const res = await postForLead(acct, video, lead);
+      if (res.ok){ toast("Posted to " + acct.label + " · " + res.video_id, "good"); }
+      else { toast("Not posted (" + res.kind + "): " + (res.detail || "see log"), "bad"); }
+    } catch (err){ toast(err.message, "bad"); }
+    ui.posting = false;
+    try { await refresh(); } catch (e) { /* leave the toast */ }
+  });
+
+  /* upload: XHR so the percentage is real */
+  function uploadFile(file){
+    if (!file) return;
+    const hint = $("#uploadHint"), btn = $("#pickFile");
+    const reset = () => { hint.textContent = "Drop an .mp4 here or choose a file"; };
+    const done = (message, tone) => { btn.disabled = false; if (message) toast(message, tone); };
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload?name=" + encodeURIComponent(file.name));
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    btn.disabled = true;
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) hint.textContent = "Uploading " + file.name + " · " + Math.round(e.loaded / e.total * 100) + "%";
+    };
+    xhr.onload = async () => {
+      let body = {};
+      try { body = JSON.parse(xhr.responseText); } catch (e) { body = {}; }
+      if (xhr.status === 200 && body.ok){
+        hint.textContent = "Added " + body.video.name + " · " + fmtBytes(body.video.size || file.size);
+        try {
+          await post("/api/select", {video: body.video.name});
+          await refresh();
+        } catch (e) { /* the file is on disk; the poll picks it up */ }
+        done("Uploaded " + body.video.name, "good");
+      } else {
+        reset();
+        done(body.error || ("upload failed (HTTP " + xhr.status + ")"), "bad");
+      }
+    };
+    xhr.onerror = () => { reset(); done("Upload failed", "bad"); };
+    xhr.onabort = () => { reset(); done("Upload cancelled", "bad"); };
+    xhr.send(file);
+  }
+  $("#pickFile").addEventListener("click", () => $("#fileInput").click());
+  $("#fileInput").addEventListener("change", (e) => { uploadFile(e.target.files[0]); e.target.value = ""; });
+
+  /* add-channel modal: console OAuth JSON upload -> project id autofill -> Google consent */
+  let addSecretsFile = "";
+  let addPollTimer = null;
+  function nextLabel(){
+    const used = new Set(((S && S.accounts) || []).map(a => a.label));
+    let n = 1;
+    while (used.has("chan" + n)) n++;
+    return "chan" + n;
+  }
+  function setAddStatus(text, kind){
+    const el = $("#addStatus");
+    el.textContent = text || "";
+    el.style.color = kind === "ok" ? "var(--dash-pos)" : kind === "err" ? "var(--dash-neg)" : "";
+  }
+  function stopAddPoll(){
+    if (addPollTimer){ clearInterval(addPollTimer); addPollTimer = null; }
+  }
+  async function fetchAddStatus(){
+    try {
+      const res = await fetch("/api/add-channel/status", {cache: "no-store"});
+      return await res.json();
+    } catch (e){ return null; }
+  }
+  function renderAddStatus(st){
+    if (st.state === "waiting"){
+      setAddStatus("Waiting for Google consent — finish it in the Google tab.");
+      return true;
+    }
+    stopAddPoll();
+    $("#addConsentLink").hidden = true;
+    if (st.state === "done"){
+      const what = st.label + " · " + (st.channel_title || "channel") + (st.warning ? " — " + st.warning : "");
+      setAddStatus("Added " + what, "ok");
+      toast("Added " + st.label + " · " + (st.channel_title || "channel"), "good");
+      refresh().catch(() => {});
+    } else if (st.state === "error"){
+      setAddStatus(st.error || "consent failed", "err");
+      $("#addGo").disabled = false;
+    }
+    return false;
+  }
+  function startAddPoll(){
+    stopAddPoll();
+    addPollTimer = setInterval(async () => {
+      const st = await fetchAddStatus();
+      if (st) renderAddStatus(st);
+    }, 1500);
+  }
+  function openAddModal(){
+    addSecretsFile = "";
+    $("#addSecretsInput").value = "";
+    $("#addSecretsHint").textContent = "";
+    $("#addProject").value = "";
+    $("#addLabel").value = nextLabel();
+    $("#addGoogleAccount").value = "";
+    $("#addConsentLink").hidden = true;
+    $("#addConsentLink").removeAttribute("href");
+    setAddStatus("");
+    $("#addGo").disabled = true;
+    $("#addModal").hidden = false;
+    fetchAddStatus().then((st) => {
+      if (st && st.state === "waiting"){
+        $("#addGo").disabled = true;
+        setAddStatus("Waiting for Google consent — finish it in the Google tab.");
+        startAddPoll();
+      }
+    });
+  }
+  function closeAddModal(){ $("#addModal").hidden = true; }
+  function uploadConsoleJson(file){
+    if (!file) return;
+    const hint = $("#addSecretsHint"), btn = $("#addSecretsPick");
+    btn.disabled = true;
+    hint.textContent = "Uploading " + file.name + "…";
+    file.text().then((text) => fetch("/api/console-json?name=" + encodeURIComponent(file.name), {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: text
+    })).then(async (res) => {
+      let body = {};
+      try { body = await res.json(); } catch (e) { body = {}; }
+      if (res.ok && body.ok){
+        addSecretsFile = body.file || file.name;
+        hint.textContent = "Saved " + addSecretsFile;
+        if (body.project_id) $("#addProject").value = body.project_id;
+        $("#addGo").disabled = false;
+        toast("Saved " + addSecretsFile + (body.project_id ? " · " + body.project_id : ""), "good");
+        try { await refresh(); } catch (e) { /* the file is on disk; the poll picks it up */ }
+      } else {
+        const msg = body.error || ("upload failed (HTTP " + res.status + ")");
+        hint.textContent = msg;
+        toast(msg, "bad");
+      }
+    }).catch((err) => { hint.textContent = err.message; toast(err.message, "bad"); })
+      .finally(() => { btn.disabled = false; });
+  }
+  $("#addChannel").addEventListener("click", openAddModal);
+  $("#addModalClose").addEventListener("click", closeAddModal);
+  $("#addModal").addEventListener("click", (ev) => {
+    if (ev.target === ev.currentTarget) closeAddModal();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !$("#addModal").hidden) closeAddModal();
+  });
+  $("#addSecretsPick").addEventListener("click", () => $("#addSecretsInput").click());
+  $("#addSecretsInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    uploadConsoleJson(file);
+  });
+  $("#addGo").addEventListener("click", async () => {
+    if (!addSecretsFile) return setAddStatus("Upload the Google console OAuth client JSON first", "err");
+    const body = {
+      secrets: addSecretsFile,
+      label: $("#addLabel").value.trim(),
+      project: $("#addProject").value.trim(),
+      google_account: $("#addGoogleAccount").value.trim(),
+    };
+    if (!body.label) return setAddStatus("Enter a channel label", "err");
+    if (!body.project) return setAddStatus("Google Cloud project ID is empty", "err");
+    const btn = $("#addGo");
+    btn.disabled = true;
+    setAddStatus("Starting Google consent…");
+    try {
+      const res = await post("/api/add-channel", body);
+      setAddStatus("Waiting for Google consent — finish it in the Google tab.");
+      const link = $("#addConsentLink");
+      link.href = res.url;
+      link.hidden = false;
+      startAddPoll();
+      window.open(res.url, "_blank");
+    } catch (err){
+      btn.disabled = false;
+      stopAddPoll();
+      setAddStatus(err.message, "err");
+    }
+  });
+
+  const dz = $("#dropzone");
+  ["dragenter", "dragover"].forEach(n => dz.addEventListener(n, (e) => { e.preventDefault(); dz.dataset.over = "true"; }));
+  ["dragleave", "drop"].forEach(n => dz.addEventListener(n, (e) => { e.preventDefault(); dz.dataset.over = "false"; }));
+  dz.addEventListener("drop", (e) => { uploadFile(e.dataTransfer.files && e.dataTransfer.files[0]); });
+
+  /* rail fold is a mobile-only disclosure: desktop keeps the block open */
+  const railMq = window.matchMedia("(max-width:1120px)");
+  function syncRailFold(){
+    const fold = $("#railFold");
+    if (!fold) return;
+    if (railMq.matches){
+      if (!fold.dataset.mobileInit){ fold.open = false; fold.dataset.mobileInit = "1"; }
+    } else {
+      fold.open = true;
+      delete fold.dataset.mobileInit;
+    }
+  }
+  if (railMq.addEventListener) railMq.addEventListener("change", syncRailFold);
+  syncRailFold();
+
+  /* ── boot + quiet poll ─────────────────────────────────────────────── */
+  refresh().catch(err => toast("Could not read state: " + err.message, "bad"));
+  setInterval(() => {
+    const a = document.activeElement;
+    if (document.hidden || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+    if (ui.posting) return;
+    refresh().catch(() => {});
+  }, 20000);
+  /* while a server-side batch is running, poll faster so progress paints */
+  setInterval(() => {
+    if (!batchRunning()) return;
+    refresh().catch(() => {});
+  }, 2000);
+})();
+</script>
+</body>
+</html>

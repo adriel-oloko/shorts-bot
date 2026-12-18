@@ -1,0 +1,11 @@
+[
+  {
+    "label": "work1",
+    "project": "proj-a",
+    "google_account": "you@gmail.com",
+    "client_id": "1234567890-xxxxxxxx.apps.googleusercontent.com",
+    "client_secret": "GOCSPX-xxxxxxxx",
+    "refresh_token": "1//0xxxxxxxx",
+    "channel_title": "Channel One"
+  }
+]

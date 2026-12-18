@@ -1,0 +1,16 @@
+[Unit]
+Description=YouTube Shorts posting bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/adriel/shorts-bot
+ExecStart=/usr/bin/python3 /home/adriel/shorts-bot/bot.py run
+Restart=always
+RestartSec=30
+StandardOutput=append:/home/adriel/shorts-bot/state/service.log
+StandardError=append:/home/adriel/shorts-bot/state/service.log
+
+[Install]
+WantedBy=default.target

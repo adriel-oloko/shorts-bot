@@ -1,0 +1,5 @@
+# One lead per line: USERNAME,CHANNEL_NAME
+# Copy to leads.txt and replace with real entries. Lines starting with # are ignored.
+examplehandle,Example Channel
+secondhandle,Second Channel
+thirdhandle,Third Channel

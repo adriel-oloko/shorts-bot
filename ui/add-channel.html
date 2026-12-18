@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add channel · XORIONHUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── tokens: DWSIGN console, dark default + light override ───────────── */
+:root{
+  --dash-canvas:#0c0d0f; --dash-frame:#111214; --dash-panel:#111214;
+  --dash-card:#282f35; --dash-card-2:#343b42; --dash-well:#1e2126;
+  --dash-line:rgba(255,255,255,0.08); --dash-line-strong:rgba(255,255,255,0.16);
+  --dash-text:#f4f6f7; --dash-muted:#a3a9b0; --dash-faint:#6c727a;
+  --dash-accent:#b6ff56; --dash-accent-hover:#c9ff86;
+  --dash-accent-soft:rgba(182,255,86,0.14); --dash-accent-line:rgba(182,255,86,0.42);
+  --dash-accent-ink:#b6ff56; --dash-on-accent:#0e1407;
+  --dash-pos:#3fd97f; --dash-pos-soft:rgba(63,217,127,0.14);
+  --dash-neg:#ff6b7a; --dash-neg-soft:rgba(255,107,122,0.14);
+}
+:root[data-theme='light']{
+  --dash-canvas:#ecebe6; --dash-frame:#ffffff; --dash-panel:#f7f6f2;
+  --dash-card:#ffffff; --dash-card-2:#f2f1ec; --dash-well:#eef0e8;
+  --dash-line:rgba(23,23,23,0.1); --dash-line-strong:rgba(23,23,23,0.18);
+  --dash-text:#171717; --dash-muted:#5d6470; --dash-faint:#868c96;
+  --dash-accent:#9adc2c; --dash-accent-hover:#8ccd1c;
+  --dash-accent-soft:rgba(122,190,20,0.16); --dash-accent-line:rgba(122,190,20,0.45);
+  --dash-accent-ink:#3f6b00; --dash-on-accent:#0e1407;
+  --dash-pos:#067a45; --dash-pos-soft:rgba(6,122,69,0.1);
+  --dash-neg:#c10007; --dash-neg-soft:rgba(193,0,7,0.1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--dash-canvas);color:var(--dash-text);font-family:"Outfit",ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:var(--dash-accent-ink);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:var(--dash-accent-soft)}
+
+/* ── primitives (fx-*) ──────────────────────────────────────────────── */
+.fx-card{background:var(--dash-card);border:1px solid var(--dash-line);border-radius:4px}
+.fx-well{background:var(--dash-well);border:1px solid var(--dash-line);border-radius:4px}
+.fx-tile{background:var(--dash-well);border:1px solid var(--dash-line);border-radius:4px}
+.fx-label{font-size:0.8125rem;font-weight:500;line-height:1.3;color:var(--dash-muted)}
+.fx-title{font-size:1rem;font-weight:600;letter-spacing:-0.01em;line-height:1.25;margin:0}
+.fx-micro{font-size:0.6875rem;font-weight:600;letter-spacing:0.11em;text-transform:uppercase;line-height:1.2}
+.fx-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:4px;border:1px solid var(--dash-line-strong);background:transparent;color:var(--dash-text);padding:.5rem .95rem;font-family:inherit;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.fx-btn:hover{border-color:var(--dash-accent-line);color:var(--dash-accent-ink)}
+.fx-btn:active{transform:scale(.98)}
+.fx-btn:disabled{opacity:.45;cursor:not-allowed}
+.fx-btn-accent{background:var(--dash-accent);border-color:var(--dash-accent);color:var(--dash-on-accent)}
+.fx-btn-accent:hover{background:var(--dash-accent-hover);border-color:var(--dash-accent-hover);color:var(--dash-on-accent)}
+.fx-input{background:var(--dash-well);border:1px solid var(--dash-line);border-radius:6px;color:var(--dash-text);padding:.55rem .75rem;font-family:inherit;font-size:.875rem;width:100%;outline:none;transition:border-color .18s ease}
+.fx-input::placeholder{color:var(--dash-faint)}
+.fx-input:focus{border-color:var(--dash-accent-line)}
+select.fx-input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dash-muted) 50%),linear-gradient(135deg,var(--dash-muted) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:2rem}
+
+/* ── page ───────────────────────────────────────────────────────────── */
+.add-wrap{max-width:520px;margin:0 auto;padding:2rem 1.15rem 3rem}
+.add-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.add-card{padding:1.25rem}
+.field{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.hint{font-size:.75rem;color:var(--dash-muted);line-height:1.4}
+.hint[hidden]{display:none}
+.status{margin-top:1rem;font-size:.8125rem;line-height:1.45;min-height:1.2em;overflow-wrap:anywhere}
+.status.ok{color:var(--dash-pos)}
+.status.err{color:var(--dash-neg)}
+.actions{display:flex;align-items:center;gap:.75rem;margin-top:.25rem}
+</style>
+</head>
+<body data-has-secrets="__HAS_SECRETS__">
+<div class="add-wrap">
+  <div class="add-head">
+    <h1 class="fx-title">Add a YouTube channel</h1>
+    <a href="/">← Back to console</a>
+  </div>
+  <form id="addForm" class="fx-card add-card" autocomplete="off">
+    <div class="field">
+      <label class="fx-label" for="secrets">Google console OAuth client JSON</label>
+      <select id="secrets" class="fx-input">
+        <!--SECRETS_OPTIONS-->
+      </select>
+      <div id="secretsHint" class="hint" hidden>Upload your Google console client JSON (the yellow box in the console rail) first, then reload this page.</div>
+    </div>
+    <div class="field">
+      <label class="fx-label" for="label">Channel label</label>
+      <input id="label" class="fx-input" value="__NEXT_LABEL__" spellcheck="false" autocapitalize="off" maxlength="32">
+      <div class="hint">Short name for this channel across the console (letters, numbers, dot, dash, underscore).</div>
+    </div>
+    <div class="field">
+      <label class="fx-label" for="project">Google Cloud project ID</label>
+      <input id="project" class="fx-input" value="__PROJECT_ID__" spellcheck="false" autocapitalize="off" maxlength="64">
+      <div class="hint">Prefilled from the chosen JSON; edit only if this channel belongs to another project.</div>
+    </div>
+    <div class="field">
+      <label class="fx-label" for="googleAccount">Google account email (optional)</label>
+      <input id="googleAccount" class="fx-input" type="email" placeholder="you@gmail.com" spellcheck="false" autocapitalize="off">
+      <div class="hint">Groups channels in the Google account switcher.</div>
+    </div>
+    <div class="actions">
+      <button id="go" type="submit" class="fx-btn fx-btn-accent"__BTN_DISABLED__>Continue with Google</button>
+    </div>
+    <div id="addStatus" class="status" role="status" aria-live="polite"></div>
+  </form>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let pollTimer = null;
+
+function showStatus(text, kind) {
+  const el = $("addStatus");
+  el.textContent = text || "";
+  el.className = "status" + (kind ? " " + kind : "");
+}
+
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+function renderStatus(st) {
+  if (st.state === "waiting") {
+    showStatus("Waiting for Google consent — finish it in the Google tab, then come back to this page.", "");
+    return true;
+  }
+  stopPolling();
+  if (st.state === "done") {
+    showStatus("Added " + st.label + " · " + (st.channel_title || "channel") +
+               (st.warning ? " — " + st.warning : ""), "ok");
+  } else if (st.state === "error") {
+    showStatus(st.error || "consent failed", "err");
+  }
+  return false;
+}
+
+async function fetchStatus() {
+  try {
+    const r = await fetch("/api/add-channel/status", { cache: "no-store" });
+    return await r.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(async () => {
+    const st = await fetchStatus();
+    if (st) renderStatus(st);
+  }, 1500);
+}
+
+async function syncOnce() {
+  const st = await fetchStatus();
+  if (st && renderStatus(st)) startPolling();
+}
+
+if (document.body.dataset.hasSecrets !== "1") {
+  $("secretsHint").hidden = false;
+  $("go").disabled = true;
+}
+
+$("secrets").addEventListener("change", (ev) => {
+  const opt = ev.target.selectedOptions[0];
+  $("project").value = (opt && opt.dataset.project) || "";
+});
+
+$("addForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if ($("go").disabled) return;
+  const body = {
+    secrets: $("secrets").value,
+    label: $("label").value.trim(),
+    project: $("project").value.trim(),
+    google_account: $("googleAccount").value.trim()
+  };
+  if (!body.secrets) {
+    showStatus("upload your Google console JSON in the console rail first", "err");
+    return;
+  }
+  $("go").disabled = true;
+  showStatus("Starting Google consent…", "");
+  try {
+    const r = await fetch("/api/add-channel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "could not start the Google consent");
+    startPolling();
+    window.location.href = data.url;
+  } catch (err) {
+    $("go").disabled = false;
+    stopPolling();
+    showStatus(err && err.message ? err.message : "could not start the Google consent", "err");
+  }
+});
+
+window.addEventListener("pageshow", (ev) => { if (ev.persisted) syncOnce(); });
+syncOnce();
+</script>
+</body>
+</html>
