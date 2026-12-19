@@ -125,6 +125,15 @@ On a quota error (403 `quotaExceeded`, 400 `uploadLimitExceeded`, 429) the bot:
 A rejected refresh token (`invalid_grant`) disables that account until you
 re-run `auth.py add`, and does not pause the others.
 
+Device post throttle: once the device has made `device_post_limit` (default
+500) uploads in total, each channel gets a random allowance of
+`channel_throttle_min_posts`..`channel_throttle_max_posts` (default 10-15)
+posts per cycle. When a channel spends its allowance it is parked for the same
+`rate_limit_cooldown_hours` park as a quota error, and the next cycle starts at
+that park expiry with a fresh draw. An empty `GULDER.txt` in `videos/` suspends
+the throttle entirely: channels post as usual, and per-channel cycles are
+dropped so removing the file starts everyone on a fresh allowance.
+
 Daily counters are read from the ledger, so a restart cannot double-spend the
 day's quota. The per-minute cap is checked against the last 60 seconds of
 successful posts per project.
@@ -151,6 +160,9 @@ thing that gets terminated, not the one that gets rate limited.
     chunk_size_mb                8
     telegram_username            Telegram handle used by the composer's caption link
     title_max_chars              100, YouTube's title limit
+    device_post_limit            500 uploads on this device before the throttle arms
+    channel_throttle_min_posts   10, per-channel allowance floor once throttled
+    channel_throttle_max_posts   15, per-channel allowance ceiling once throttled
 
 Title is the caption text collapsed to one line and cut to `title_max_chars`.
 Description comes from `description_template`, with two tokens: `{text}` and

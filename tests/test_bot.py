@@ -308,6 +308,98 @@ class TestQuota(Base):
         self.assertIn(self.bot.pick_caption()["text"], [c["text"] for c in self.captions])
 
 
+class TestDeviceThrottle(Base):
+    def seed_device_posts(self, n: int, account: str = "seed", when: datetime | None = None) -> None:
+        for i in range(n):
+            self.store.record_post(
+                account, "p9", "clip.mp4", f"SEED{i}", "cap", "ok", None,
+                B.iso(when or (NOW - timedelta(days=30))),
+            )
+
+    def cycle(self, label: str = "a1") -> dict:
+        return json.loads(self.store.kv_get(f"throttle:{label}"))
+
+    def test_under_device_limit_no_throttle(self):
+        self.seed_device_posts(499)
+        self.assertEqual([a["label"] for a in self.bot.eligible(NOW)], ["a1"])
+        self.assertIsNone(self.store.kv_get("throttle:a1"))
+
+    def test_past_device_limit_draws_allowance_between_10_and_15(self):
+        self.seed_device_posts(500)
+        self.assertEqual([a["label"] for a in self.bot.eligible(NOW)], ["a1"])
+        quota = self.cycle()["quota"]
+        self.assertGreaterEqual(quota, 10)
+        self.assertLessEqual(quota, 15)
+        # the allowance sticks across eligibility checks and bot instances
+        again = B.Bot(self.cfg, [make_account("a1", "p1")], self.captions, [self.video], self.store,
+                      now_fn=lambda: self.now, rng=random.Random(99))
+        again.eligible(NOW)
+        self.assertEqual(self.cycle()["quota"], quota)
+
+    def test_channel_parks_once_its_allowance_is_used(self):
+        self.cfg["channel_throttle_min_posts"] = 3
+        self.cfg["channel_throttle_max_posts"] = 3
+        self.seed_device_posts(500)
+        self.seed_device_posts(3, account="a1", when=NOW)
+        self.assertEqual(self.bot.eligible(NOW), [])
+        row = self.store.get_account("a1")
+        self.assertEqual(row["cooldown_until"], B.iso(NOW + timedelta(hours=30)))
+        self.assertIn("device post throttle: 3/3 posts", row["last_error"])
+
+    def test_other_channels_keep_posting_after_one_parks(self):
+        self.cfg["channel_throttle_min_posts"] = 2
+        self.cfg["channel_throttle_max_posts"] = 2
+        self.seed_device_posts(500)
+        self.seed_device_posts(2, account="a1", when=NOW)
+        two = B.Bot(self.cfg, [make_account("a1", "p1"), make_account("b1", "p2")], self.captions,
+                    [self.video], self.store, now_fn=lambda: self.now, rng=random.Random(5))
+        self.assertEqual([a["label"] for a in two.eligible(NOW)], ["b1"])
+        self.assertIsNotNone(self.store.get_account("a1")["cooldown_until"])
+        self.assertIsNone(self.store.get_account("b1")["cooldown_until"])
+
+    def test_park_expiry_opens_a_fresh_cycle(self):
+        self.cfg["channel_throttle_min_posts"] = 2
+        self.cfg["channel_throttle_max_posts"] = 2
+        self.seed_device_posts(500)
+        self.seed_device_posts(2, account="a1", when=NOW)
+        self.assertEqual(self.bot.eligible(NOW), [])
+        later = NOW + timedelta(hours=30, minutes=1)
+        self.assertEqual([a["label"] for a in self.bot.eligible(later)], ["a1"])
+        self.assertEqual(self.cycle()["since"], B.iso(NOW + timedelta(hours=30)))
+
+    def test_gulder_file_suspends_the_throttle(self):
+        self.cfg["channel_throttle_min_posts"] = 2
+        self.cfg["channel_throttle_max_posts"] = 2
+        self.seed_device_posts(500)
+        self.seed_device_posts(5, account="a1", when=NOW)
+        (self.tmp / "videos" / "GULDER.txt").write_text("", encoding="utf-8")
+        self.assertEqual([a["label"] for a in self.bot.eligible(NOW)], ["a1"])
+        self.assertIsNone(self.store.get_account("a1")["cooldown_until"])
+
+    def test_removing_gulder_starts_a_fresh_allowance(self):
+        self.cfg["channel_throttle_min_posts"] = 2
+        self.cfg["channel_throttle_max_posts"] = 2
+        self.seed_device_posts(500)
+        gulder = self.tmp / "videos" / "GULDER.txt"
+        gulder.write_text("", encoding="utf-8")
+        self.seed_device_posts(5, account="a1", when=NOW)
+        self.bot.eligible(NOW)
+        gulder.unlink()
+        later = NOW + timedelta(hours=1)
+        self.assertEqual([a["label"] for a in self.bot.eligible(later)], ["a1"])
+        self.assertEqual(self.cycle()["since"], B.iso(later))
+
+    def test_throttled_channel_cannot_post(self):
+        self.cfg["channel_throttle_min_posts"] = 1
+        self.cfg["channel_throttle_max_posts"] = 1
+        self.seed_device_posts(500)
+        self.seed_device_posts(1, account="a1", when=NOW)
+        outcome = self.bot.post_once()
+        self.assertFalse(outcome.ok)
+        self.assertEqual(outcome.kind, "no_account")
+        self.assertEqual(len(self.yt.uploads), 0)
+
+
 class Clock:
     """Deterministic clock: sleep advances time instead of waiting."""
 

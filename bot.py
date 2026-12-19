@@ -63,7 +63,13 @@ DEFAULTS: dict[str, Any] = {
     "chunk_size_mb": 8,
     "description_template": "{text}\n\n{tags}",
     "title_max_chars": 100,
+    "device_post_limit": 500,
+    "channel_throttle_min_posts": 10,
+    "channel_throttle_max_posts": 15,
 }
+
+# Presence of this file in the videos folder suspends the device post throttle.
+THROTTLE_EXEMPT_FILE = "GULDER.txt"
 
 log = logging.getLogger("shorts-bot")
 
@@ -546,6 +552,22 @@ class Store:
     def count_upload_last_minutes(self, project: str, minutes: int, now: datetime) -> int:
         return self.count_upload_since(project, iso(now - timedelta(minutes=minutes)))
 
+    def count_device_uploads(self) -> int:
+        """Every upload this device has made, across all accounts and projects."""
+        row = self.conn.execute(
+            "SELECT COUNT(*) AS n FROM posts WHERE status = 'ok' OR video_id IS NOT NULL"
+        ).fetchone()
+        return int(row["n"])
+
+    def count_account_uploads_since(self, label: str, since_iso: str) -> int:
+        """Uploads by one channel since the given time, for the post throttle."""
+        row = self.conn.execute(
+            "SELECT COUNT(*) AS n FROM posts WHERE account = ? AND created_at >= ? "
+            "AND (status = 'ok' OR video_id IS NOT NULL)",
+            (label, since_iso),
+        ).fetchone()
+        return int(row["n"])
+
     def last_ok(self, label: str) -> str | None:
         row = self.conn.execute(
             "SELECT created_at FROM posts WHERE account = ? AND status = 'ok' ORDER BY id DESC LIMIT 1", (label,)
@@ -564,6 +586,15 @@ class Store:
             "INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
             (key, value),
         )
+        self.conn.commit()
+
+    def kv_delete(self, key: str) -> None:
+        self.conn.execute("DELETE FROM kv WHERE key = ?", (key,))
+        self.conn.commit()
+
+    def clear_throttle_cycles(self) -> None:
+        """Drop every per-channel post-throttle counter."""
+        self.conn.execute("DELETE FROM kv WHERE key LIKE 'throttle:%'")
         self.conn.commit()
 
 
@@ -894,12 +925,80 @@ class Bot:
         self.next_post_at: datetime = self.now()
         self.store.sync_accounts(accounts)
 
+    # device post throttle ------------------------------------------------
+    def videos_dir(self) -> Path:
+        if self.videos:
+            return Path(self.videos[0]).parent
+        return self.state_dir.parent / "videos"
+
+    def throttle_exempt(self) -> bool:
+        """True while GULDER.txt sits in the videos folder."""
+        return (self.videos_dir() / THROTTLE_EXEMPT_FILE).exists()
+
+    def _throttle_armed(self) -> bool:
+        """True when the device is past device_post_limit and not exempted.
+
+        Once the device has made device_post_limit posts every channel is
+        limited to a random channel_throttle_min_posts..channel_throttle_max_posts
+        allowance per cycle and then parked for the usual park time. While the
+        throttle is off (exempted or under the device limit) the per-channel
+        cycles are dropped, so a channel always starts a full allowance when the
+        throttle comes back on.
+        """
+        off = self.throttle_exempt() or \
+            self.store.count_device_uploads() < int(self.cfg["device_post_limit"])
+        if off:
+            if self.store.kv_get("throttle_off") != "1":
+                self.store.clear_throttle_cycles()
+                self.store.kv_set("throttle_off", "1")
+            return False
+        if self.store.kv_get("throttle_off") == "1":
+            self.store.kv_delete("throttle_off")
+        return True
+
+    def _new_throttle_cycle(self, start: datetime) -> dict[str, Any]:
+        lo = int(self.cfg["channel_throttle_min_posts"])
+        hi = int(self.cfg["channel_throttle_max_posts"])
+        quota = self.rng.randint(min(lo, hi), max(lo, hi))
+        return {"quota": quota, "since": iso(start)}
+
+    def _throttle_cycle(self, label: str, now: datetime) -> dict[str, Any]:
+        raw = self.store.kv_get(f"throttle:{label}")
+        try:
+            cycle = json.loads(raw) if raw else None
+        except json.JSONDecodeError:
+            cycle = None
+        if not isinstance(cycle, dict) or "quota" not in cycle or "since" not in cycle:
+            cycle = self._new_throttle_cycle(now)
+            self.store.kv_set(f"throttle:{label}", json.dumps(cycle))
+        return cycle
+
+    def _throttle_channel(self, acct: dict[str, str], now: datetime) -> bool:
+        """Park a channel that used its allowance for this cycle.
+
+        Returns True when the channel is throttled now. The next cycle opens at
+        the park expiry, with a fresh quota drawn from the configured range.
+        """
+        label = acct["label"]
+        cycle = self._throttle_cycle(label, now)
+        used = self.store.count_account_uploads_since(label, cycle["since"])
+        quota = int(cycle["quota"])
+        if used < quota:
+            return False
+        cooldown = now + timedelta(hours=float(self.cfg["rate_limit_cooldown_hours"]))
+        reason = f"device post throttle: {used}/{quota} posts since {cycle['since']}"
+        self.store.set_cooldown(label, iso(cooldown), reason[:500])
+        self.store.kv_set(f"throttle:{label}", json.dumps(self._new_throttle_cycle(cooldown)))
+        log.warning("throttled %s: %s | parked until %s", label, reason, iso(cooldown))
+        return True
+
     # eligibility ---------------------------------------------------------
     def eligible(self, now: datetime) -> list[dict[str, str]]:
         day_start = iso(pt_day_start_utc(now))
         limit = int(self.cfg["daily_limit_per_project"])
         per_minute = int(self.cfg["per_minute_limit"])
         clear_stale_quota_cooldowns(self.store, self.accounts, now, limit)
+        throttled = self._throttle_armed()
         state = {r["label"]: r for r in self.store.all_accounts()}
         out = []
         for acct in self.accounts:
@@ -908,6 +1007,8 @@ class Bot:
                 continue
             cooldown = parse_iso(row["cooldown_until"])
             if cooldown and cooldown > now:
+                continue
+            if throttled and self._throttle_channel(acct, now):
                 continue
             if self.store.count_upload_since(acct["project"], day_start) >= limit:
                 continue
